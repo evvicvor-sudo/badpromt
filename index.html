@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифровые инструменты оценивания</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border-radius: 12px;
+        }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 520px;
+            background: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.1), 0 8px 10px -6px rgba(37, 99, 235, 0.1);
+        }
+        h1 { 
+            font-size: 1.75rem; 
+            margin-bottom: 15px; 
+            color: var(--primary);
+        }
+        p { 
+            color: #64748b; 
+            line-height: 1.6; 
+            margin-bottom: 35px; 
+            font-size: 1.05rem;
+        }
+        .btn-start {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+        .btn-start:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+        .footer {
+            margin-top: 35px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .footer span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎓 Цифровые инструменты оценивания</h1>
+        <p>
+            Интерактивный drag-and-drop тренажёр для студентов педагогических направлений. 
+            Распределите цифровые сервисы по их дидактическим функциям: от геймификации до взаимооценивания.
+        </p>
+        
+        <!-- Кнопка теперь ведёт строго на badpromt.html -->
+        <a href="badpromt.html" class="btn-start">
+            Начать задание <span>→</span>
+        </a>
+        
+        <div class="footer">
+            <span>⚡ Работает офлайн</span>
+            <span>📱 Адаптировано для мобильных</span>
+        </div>
+    </div>
+
+</body>
+</html>

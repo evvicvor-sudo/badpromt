@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифровые инструменты для оценивания | Интерактивное задание</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #22c55e;
+            --success-bg: #f0fdf4;
+            --error: #ef4444;
+            --error-bg: #fef2f2;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .instructions {
+            background: #e0f2fe;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 850px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pool Styles */
+        .pool-container {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .pool-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        #pool {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Zone Styles */
+        .zones-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .zones-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .zone {
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 220px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .zone.drag-over {
+            background: #e0f2fe;
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .zone-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Draggable Item Styles */
+        .draggable {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+            user-select: none;
+            font-weight: 500;
+        }
+
+        .draggable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-color: var(--primary);
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        .draggable.dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        .draggable.selected {
+            border: 2px solid var(--primary);
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .draggable.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: #15803d;
+            cursor: default;
+        }
+
+        .draggable.incorrect {
+            border-color: var(--error);
+            background: var(--error-bg);
+            color: #b91c1c;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Controls & Result */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-check {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-reset:hover {
+            background: var(--bg);
+            border-color: var(--text-muted);
+        }
+
+        #result {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        #result.show {
+            display: block;
+            animation: pop 0.3s ease;
+        }
+
+        #result.success {
+            background: var(--success-bg);
+            color: #15803d;
+            border: 1px solid var(--success);
+        }
+
+        #result.partial {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fdba74;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            font-weight: 400;
+            margin-top: 8px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎓 Цифровые инструменты для оценивания</h1>
+        <p class="subtitle">Интерактивное задание для студентов педагогических направлений. Распределите цифровые сервисы по их основным педагогическим функциям.</p>
+    </header>
+
+    <div class="instructions">
+        <strong>💡 Как выполнять задание:</strong><br>
+        1. <strong>На компьютере:</strong> перетащите карточку инструмента (drag-and-drop) в соответствующую категорию.<br>
+        2. <strong>На смартфоне/планшете:</strong> нажмите на карточку (она выделится синим), затем нажмите на нужную категорию, чтобы переместить её.<br>
+        3. Нажмите <strong>«Проверить»</strong>, чтобы увидеть результат. Красные карточки нужно переместить в другие категории.
+    </div>
+
+    <div class="game-area">
+        <div class="pool-container">
+            <div class="pool-title">📦 Банк инструментов</div>
+            <div id="pool" class="zone" data-category="pool">
+                <!-- Items will be injected here -->
+            </div>
+        </div>
+
+        <div class="zones-container">
+            <div class="zone" data-category="gamification">
+                <div class="zone-title">🎮 Экспресс-опросы и геймификация</div>
+            </div>
+            <div class="zone" data-category="tests">
+                <div class="zone-title">📝 Создание тестов и контрольных</div>
+            </div>
+            <div class="zone" data-category="peer">
+                <div class="zone-title">🤝 Само- и взаимооценивание</div>
+            </div>
+            <div class="zone" data-category="interactive">
+                <div class="zone-title">🎬 Интерактивный контент и видео</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="checkAnswers()">
+            <span>✓</span> Проверить
+        </button>
+        <button class="btn-reset" onclick="resetGame()">
+            <span>↺</span> Сбросить
+        </button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const toolsData = [
+        { id: 't1', name: 'Kahoot!', category: 'gamification', icon: '🎮' },
+        { id: 't2', name: 'Quizizz', category: 'gamification', icon: '🕹️' },
+        { id: 't3', name: 'Plickers', category: 'gamification', icon: '📱' },
+        { id: 't4', name: 'Google Формы', category: 'tests', icon: '📝' },
+        { id: 't5', name: 'Moodle Тест', category: 'tests', icon: '🎓' },
+        { id: 't6', name: 'Socrative', category: 'tests', icon: '🧠' },
+        { id: 't7', name: 'Peergrade', category: 'peer', icon: '🤝' },
+        { id: 't8', name: 'Rubric Maker', category: 'peer', icon: '📏' },
+        { id: 't9', name: 'Padlet', category: 'peer', icon: '📌' },
+        { id: 't10', name: 'Edpuzzle', category: 'interactive', icon: '🎬' },
+        { id: 't11', name: 'LearningApps', category: 'interactive', icon: '🧩' },
+        { id: 't12', name: 'Wordwall', category: 'interactive', icon: '🎯' }
+    ];
+
+    let selectedElement = null;
+
+    function shuffle(array) {
+        const newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+    }
+
+    function initGame() {
+        const pool = document.getElementById('pool');
+        pool.innerHTML = '';
+        
+        const shuffledTools = shuffle(toolsData);
+        
+        shuffledTools.forEach(tool => {
+            const el = document.createElement('div');
+            el.className = 'draggable';
+            el.id = tool.id;
+            el.dataset.category = tool.category;
+            el.draggable = true;
+            el.innerHTML = `<span class="icon">${tool.icon}</span><span>${tool.name}</span>`;
+            
+            // Drag events
+            el.addEventListener('dragstart', handleDragStart);
+            el.addEventListener('dragend', handleDragEnd);
+            
+            // Click events (for touch/mobile support)
+            el.addEventListener('click', handleItemClick);
+            
+            pool.appendChild(el);
+        });
+
+        // Setup zones and pool for drops and clicks
+        const dropTargets = document.querySelectorAll('.zone');
+        dropTargets.forEach(target => {
+            target.addEventListener('dragover', handleDragOver);
+            target.addEventListener('dragleave', handleDragLeave);
+            target.addEventListener('drop', handleDrop);
+            target.addEventListener('click', handleZoneClick);
+        });
+
+        document.getElementById('result').className = '';
+        document.getElementById('result').style.display = 'none';
+        selectedElement = null;
+    }
+
+    // --- Drag and Drop Logic ---
+    function handleDragStart(e) {
+        e.dataTransfer.setData('text/plain', e.target.id);
+        e.target.classList.add('dragging');
+        // Deselect if it was selected via click
+        if (selectedElement === e.target) {
+            selectedElement = null;
+            e.target.classList.remove('selected');
+        }
+    }
+
+    function handleDragEnd(e) {
+        e.target.classList.remove('dragging');
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault(); // Necessary to allow dropping
+        e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+        e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+        const id = e.dataTransfer.getData('text/plain');
+        const draggableElement = document.getElementById(id);
+        
+        if (draggableElement) {
+            e.currentTarget.appendChild(draggableElement);
+            // Reset validation styles when moved
+            draggableElement.classList.remove('correct', 'incorrect');
+        }
+    }
+
+    // --- Click Logic (Mobile/Accessibility Fallback) ---
+    function handleItemClick(e) {
+        e.stopPropagation(); // Prevent zone click from firing
+        const item = e.currentTarget;
+        
+        if (selectedElement === item) {
+            selectedElement = null;
+            item.classList.remove('selected');
+        } else {
+            if (selectedElement) {
+                selectedElement.classList.remove('selected');
+            }
+            selectedElement = item;
+            item.classList.add('selected');
+        }
+    }
+
+    function handleZoneClick(e) {
+        // If clicking inside the zone but not on a draggable item
+        if (selectedElement && !e.target.classList.contains('draggable')) {
+            e.currentTarget.appendChild(selectedElement);
+            selectedElement.classList.remove('selected', 'correct', 'incorrect');
+            selectedElement = null;
+        }
+    }
+
+    // --- Validation Logic ---
+    function checkAnswers() {
+        let score = 0;
+        const total = toolsData.length;
+        let allPlaced = true;
+
+        toolsData.forEach(tool => {
+            const el = document.getElementById(tool.id);
+            const parent = el.parentElement;
+            
+            if (parent.id === 'pool') {
+                allPlaced = false;
+                el.classList.add('incorrect');
+                el.classList.remove('correct');
+            } else if (parent.classList.contains('zone') && parent.dataset.category === tool.category) {
+                score++;
+                el.classList.add('correct');
+                el.classList.remove('incorrect');
+            } else {
+                el.classList.add('incorrect');
+                el.classList.remove('correct');
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'show';
+
+        if (!allPlaced && score < total) {
+            resultDiv.className += ' partial';
+            resultDiv.innerHTML = `
+                <div>Распределено верно: ${score} из ${total}</div>
+                <div class="hint">Не все инструменты размещены или есть ошибки. Переместите красные карточки в другие категории.</div>
+            `;
+        } else if (score === total) {
+            resultDiv.className += ' success';
+            resultDiv.innerHTML = `
+                <div>🎉 Отличный результат! ${score} из ${total}</div>
+                <div class="hint">Вы успешно классифицировали все цифровые инструменты оценивания.</div>
+            `;
+        } else {
+            resultDiv.className += ' partial';
+            resultDiv.innerHTML = `
+                <div>Результат: ${score} из ${total}</div>
+                <div class="hint">Есть ошибки. Обратите внимание на красные карточки и попробуйте ещё раз.</div>
+            `;
+        }
+    }
+
+    function resetGame() {
+        initGame();
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', initGame);
+</script>
+
+</body>
+</html>
